@@ -3,16 +3,31 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/build.yml'
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.8
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build APK
+      - name: Extract Game Project
         run: |
-          echo "Project uploaded. Android export setup is required."
+          unzip -o Hekaya_Fi_Zayed_Prototype_0_1.zip -d game
+          ls -la game
+
+      - name: Check Godot Project
+        run: |
+          test -f game/project.godot
+          godot --headless --path game --editor --quit
+
+      - name: Upload Project Check
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hekaya-Fi-Zayed-Project
+          path: game/
